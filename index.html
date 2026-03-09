@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>TowCheck Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;700;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080808;color:#f0ede6;font-family:'Barlow',sans-serif;overscroll-behavior:none}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:#333;border-radius:2px}
+input,textarea,button,select{font-family:'Barlow',sans-serif}
+textarea{resize:vertical}
+.mono{font-family:'JetBrains Mono',monospace}
+.bebas{font-family:'Bebas Neue',sans-serif;letter-spacing:3px}
+#app{max-width:430px;margin:0 auto;min-height:100vh;padding-bottom:72px}
+#header{background:#111;border-bottom:2px solid #f59e0b;padding:11px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:200}
+#nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(430px,100vw);background:#111;border-top:1px solid #2c2c2c;display:flex;z-index:200}
+.nav-btn{flex:1;padding:9px 0 10px;background:none;border:none;border-top:2px solid transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:border-color .2s}
+.nav-btn.active{border-top-color:#f59e0b}
+.nav-icon{font-size:20px}
+.nav-label{font-size:9px;color:#555;font-weight:700;letter-spacing:.5px}
+.nav-btn.active .nav-label{color:#f59e0b}
+.card{background:#1a1a1a;border:1px solid #2c2c2c;border-radius:14px;padding:16px}
+.label{font-size:10px;color:#888;font-weight:700;letter-spacing:1.5px;margin-bottom:5px}
+.inp{width:100%;background:#222;border:1px solid #2c2c2c;border-radius:10px;padding:11px 14px;color:#f0ede6;font-size:13px;outline:none}
+.inp:focus{border-color:#f59e0b55}
+.section-head{padding:18px 16px 14px}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:3px;color:#f59e0b;line-height:1}
+.section-sub{font-size:11px;color:#888;margin-top:2px;letter-spacing:.5px}
+.pad{padding:0 16px}
+.btn{border:none;border-radius:10px;padding:12px 18px;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:.5px;transition:opacity .2s}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-amber{background:#f59e0b;color:#000}
+.btn-ghost{background:transparent;border:1px solid #2c2c2c;color:#888}
+.btn-danger{background:#ef4444;color:#fff}
+.btn-full{width:100%}
+.err-box{padding:10px 12px;background:#ef444418;border:1px solid #ef444433;border-radius:8px;font-size:12px;color:#ef4444;margin:8px 0}
+.ok-box{padding:10px 12px;background:#22c55e12;border:1px solid #22c55e33;border-radius:8px;font-size:12px;color:#22c55e;margin:8px 0}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid #f59e0b44;border-top-color:#f59e0b;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes glow{0%,100%{box-shadow:0 0 40px #ef444455}50%{box-shadow:0 0 70px #ef444499}}
+.tow-pre{white-space:pre-wrap;font-family:'JetBrains Mono',monospace;font-size:11.5px;line-height:1.8}
+.badge{display:inline-block;border-radius:5px;padding:2px 8px;font-size:10px;font-weight:700;letter-spacing:1px}
+#more-drawer{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);width:min(430px,100vw);background:#111;border-top:2px solid #f59e0b;padding:14px 16px;z-index:300;box-shadow:0 -10px 40px #000c;display:none}
+#more-drawer.open{display:block}
+#more-overlay{position:fixed;inset:0;z-index:250;display:none}
+#more-overlay.open{display:block}
+.more-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.more-item{background:#222;border:1px solid #2c2c2c !important;border-radius:12px;padding:11px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px}
+.more-item.active{background:#78350f;border-color:#f59e0b !important}
+.more-item span:first-child{font-size:22px}
+.more-item span:last-child{font-size:9px;color:#f0ede6;font-weight:700;letter-spacing:.5px}
+.more-item.active span:last-child{color:#f59e0b}
+.ev-model-btn{padding:7px 13px;font-size:12px;border-radius:7px;cursor:pointer;font-weight:700;background:#1a1a1a;color:#f0ede6;border:1px solid #2c2c2c}
+.ev-model-btn.active{background:#78350f;color:#f59e0b;border-color:#f59e0b}
+.check-item{display:flex;align-items:center;gap:12px;padding:10px 12px;background:#1a1a1a;border:1px solid #2c2c2c;border-radius:9px;margin-bottom:6px;cursor:pointer;transition:all .2s}
+.check-item.done{background:#22c55e0e;border-color:#22c55e33}
+.check-box{width:22px;height:22px;border-radius:5px;flex-shrink:0;border:2px solid #2c2c2c;display:flex;align-items:center;justify-content:center;font-weight:700;color:#000;font-size:13px}
+.check-item.done .check-box{background:#22c55e;border-color:#22c55e}
+.job-card{background:#1a1a1a;border:1px solid #2c2c2c;border-radius:14px;padding:14px;margin-bottom:12px}
+.status-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;padding-top:10px;border-top:1px solid #2c2c2c}
+.status-pill{padding:4px 9px;font-size:10px;border-radius:5px;cursor:pointer;font-weight:700}
+
+/* Powered-by banner */
+#powered{display:flex;align-items:center;gap:6px;padding:7px 16px;background:#0d1117;border-bottom:1px solid #1e2a1e}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Header -->
+  <div id="header">
+    <div style="background:#f59e0b;color:#000;width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px">🏗️</div>
+    <div>
+      <div class="bebas" style="font-size:22px;color:#f59e0b;line-height:1">TOWCHECK PRO</div>
+      <div style="font-size:9px;color:#555;letter-spacing:2px">PROFESSIONAL TOWING ASSISTANT</div>
+    </div>
+    <div style="margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:3px">
+      <div style="display:flex;align-items:center;gap:5px">
+        <div style="width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e"></div>
+        <span style="font-size:9px;color:#22c55e;font-weight:700;letter-spacing:1px">FREE AI</span>
+      </div>
+      <span id="job-badge" style="display:none" class="badge"></span>
+    </div>
+  </div>
+
+  <!-- Powered by bar -->
+  <div id="powered">
+    <span style="font-size:10px;color:#22c55e;font-weight:700;letter-spacing:1px">⚡ POWERED BY</span>
+    <span style="font-size:10px;color:#22c55e;font-weight:800;letter-spacing:2px">POLLINATIONS.AI</span>
+    <span style="font-size:10px;color:#555;margin-left:auto">Free · No Key · Open Source</span>
+  </div>
+
+  <!-- TAB: SEARCH -->
+  <div id="tab-search" class="tab-panel">
+    <div class="section-head"><div class="section-title">🔍 TOW PROCEDURE SEARCH</div><div class="section-sub">Free AI towing lookup — no account needed</div></div>
+    <div class="pad" style="padding-bottom:16px">
+      <div style="display:flex;gap:8px">
+        <input id="search-input" class="inp" placeholder="e.g. 2024 Tesla Model 3 AWD" style="flex:1" onkeydown="if(event.key==='Enter')doSearch()"/>
+        <button class="btn btn-amber" onclick="doSearch()">GO</button>
+      </div>
+      <div id="search-err" class="err-box" style="display:none"></div>
+    </div>
+    <div id="search-loading" style="display:none;text-align:center;padding:28px">
+      <div style="font-size:10px;letter-spacing:3px;color:#f59e0b;font-weight:700;animation:blink 1s infinite"><span class="spinner"></span>SEARCHING...</div>
+      <div style="font-size:11px;color:#555;margin-top:8px">Connecting to Pollinations free AI...</div>
+    </div>
+    <div id="search-result-wrap" style="display:none">
+      <div id="search-result" class="card" style="margin:0 16px 14px"></div>
+      <div class="pad" style="padding-bottom:14px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-ghost" onclick="printResult('search')">🖨️ PDF</button>
+        <button class="btn btn-ghost" onclick="toggleTranslate()">🌐 Translate</button>
+      </div>
+      <div id="translate-box" class="card" style="margin:0 16px 14px;display:none">
+        <div class="label">TRANSLATE TO</div>
+        <div id="lang-pills" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px"></div>
+        <button class="btn btn-amber btn-full" onclick="doTranslate()">TRANSLATE</button>
+        <div id="translate-loading" style="display:none;text-align:center;padding:12px;color:#f59e0b;font-size:12px"><span class="spinner"></span>Translating...</div>
+        <div id="translate-result" style="display:none;margin-top:12px"></div>
+      </div>
+    </div>
+    <div id="recent-searches" class="pad" style="padding-bottom:16px"></div>
+  </div>
+
+  <!-- TAB: VOICE -->
+  <div id="tab-voice" class="tab-panel" style="display:none">
+    <div class="section-head"><div class="section-title">🎙️ VOICE ASSISTANT</div><div class="section-sub">Hands-free — tap mic, speak vehicle name</div></div>
+    <div class="pad">
+      <div id="voice-err" class="err-box" style="display:none"></div>
+      <div style="text-align:center;padding:20px 0 24px">
+        <button id="mic-btn" onclick="toggleListen()" style="width:130px;height:130px;border-radius:50%;background:#f59e0b;border:none;cursor:pointer;font-size:52px;transition:all .3s">🎙️</button>
+        <div id="mic-status" style="margin-top:14px;font-size:12px;font-weight:700;letter-spacing:2.5px;color:#888">TAP TO SPEAK</div>
+      </div>
+      <div id="voice-transcript" class="card" style="display:none;margin-bottom:12px">
+        <div class="label">TRANSCRIPT</div>
+        <div id="transcript-text" style="font-size:14px;font-style:italic;line-height:1.5"></div>
+      </div>
+      <button id="voice-search-btn" class="btn btn-amber btn-full" onclick="doVoiceSearch()" style="display:none;margin-bottom:12px;padding:14px">🔍 SEARCH</button>
+      <div id="voice-loading" style="display:none;text-align:center;padding:20px;color:#f59e0b;font-size:12px;letter-spacing:2px"><span class="spinner"></span>SEARCHING...</div>
+      <div id="voice-speaking" style="display:none;align-items:center;gap:10px;padding:10px 14px;background:#1a1a1a;border:1px solid #3b82f644;border-radius:10px;margin-bottom:12px">
+        <span style="font-size:20px">🔊</span>
+        <span style="font-size:12px;color:#3b82f6;font-weight:700;letter-spacing:1px">READING ALOUD...</span>
+        <button class="btn btn-danger" onclick="stopSpeaking()" style="margin-left:auto;padding:6px 12px;font-size:11px">■ Stop</button>
+      </div>
+      <div id="voice-result-wrap" style="display:none">
+        <div id="voice-result" class="card" style="margin-bottom:12px"></div>
+        <button class="btn btn-ghost btn-full" onclick="readVoiceResult()" style="margin-bottom:16px">🔊 READ ALOUD</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: JOBS -->
+  <div id="tab-jobs" class="tab-panel" style="display:none">
+    <div class="section-head"><div class="section-title">🗂️ JOB TRACKER</div><div class="section-sub">Manage your active calls</div></div>
+    <div class="pad">
+      <button class="btn btn-amber btn-full" onclick="toggleJobForm()" style="margin-bottom:14px" id="job-form-btn">+ NEW JOB</button>
+      <div id="job-form" class="card" style="display:none;margin-bottom:14px">
+        <div style="font-weight:700;font-size:12px;color:#f59e0b;letter-spacing:1.5px;margin-bottom:12px">NEW JOB DETAILS</div>
+        <div class="label">CUSTOMER *</div><input id="jf-customer" class="inp" style="margin-bottom:10px" placeholder="Customer name">
+        <div class="label">PHONE</div><input id="jf-phone" class="inp" style="margin-bottom:10px" placeholder="Phone number">
+        <div class="label">PICKUP *</div><input id="jf-pickup" class="inp" style="margin-bottom:10px" placeholder="Pickup address">
+        <div class="label">DROP-OFF</div><input id="jf-dropoff" class="inp" style="margin-bottom:10px" placeholder="Drop-off address">
+        <div class="label">VEHICLE</div><input id="jf-vehicle" class="inp" style="margin-bottom:10px" placeholder="e.g. 2021 Toyota Camry">
+        <div class="label">NOTES</div><textarea id="jf-notes" class="inp" rows="2" style="margin-bottom:12px" placeholder="Notes"></textarea>
+        <button class="btn btn-amber btn-full" onclick="addJob()">CREATE JOB</button>
+      </div>
+      <div id="jobs-list"></div>
+    </div>
+  </div>
+
+  <!-- TAB: INVOICE -->
+  <div id="tab-invoice" class="tab-panel" style="display:none">
+    <div class="section-head"><div class="section-title">💰 INVOICE GENERATOR</div><div class="section-sub">Professional towing receipts on the spot</div></div>
+    <div class="pad">
+      <div class="card" style="margin-bottom:12px">
+        <div class="label" style="color:#f59e0b;margin-bottom:12px">JOB INFO</div>
+        <div class="label">CUSTOMER</div><input id="inv-customer" class="inp" style="margin-bottom:10px" placeholder="Customer name">
+        <div class="label">VEHICLE</div><input id="inv-vehicle" class="inp" placeholder="e.g. 2022 Honda Civic">
+      </div>
+      <div class="card" style="margin-bottom:12px">
+        <div class="label" style="color:#f59e0b;margin-bottom:12px">CHARGES</div>
+        <div style="display:flex;gap:10px;margin-bottom:10px">
+          <div style="flex:1"><div class="label">HOOK FEE ($)</div><input id="inv-hook" type="number" class="inp" value="85" oninput="calcTotal()"></div>
+          <div style="flex:1"><div class="label">MILES</div><input id="inv-miles" type="number" class="inp" value="0" oninput="calcTotal()"></div>
+          <div style="flex:1"><div class="label">$/MILE</div><input id="inv-rate" type="number" class="inp" value="3.50" step="0.01" oninput="calcTotal()"></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-bottom:10px">
+          <div style="flex:1"><div class="label">WINCHING ($)</div><input id="inv-winch" type="number" class="inp" value="0" oninput="calcTotal()"></div>
+          <div style="flex:1"><div class="label">DOLLIES ($)</div><input id="inv-dollies" type="number" class="inp" value="0" oninput="calcTotal()"></div>
+          <div style="flex:1"><div class="label">STORAGE ($)</div><input id="inv-storage" type="number" class="inp" value="0" oninput="calcTotal()"></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-bottom:10px">
+          <div style="flex:1"><div class="label">OTHER ($)</div><input id="inv-other" type="number" class="inp" value="0" oninput="calcTotal()"></div>
+          <div style="flex:2"><div class="label">OTHER DESCRIPTION</div><input id="inv-other-desc" class="inp" placeholder="e.g. After-hours fee"></div>
+        </div>
+      </div>
+      <div style="background:#78350f;border:1px solid #f59e0b;border-radius:14px;padding:16px 20px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center">
+        <div style="font-size:14px;font-weight:800;letter-spacing:2px">TOTAL DUE</div>
+        <div class="bebas" style="font-size:42px;color:#f59e0b" id="inv-total">$85.00</div>
+      </div>
+      <button class="btn btn-amber btn-full" onclick="generateInvoice()" style="padding:16px;font-size:15px">🖨️ GENERATE INVOICE PDF</button>
+    </div>
+  </div>
+
+  <!-- TAB: CHECKLIST -->
+  <div id="tab-checklist" class="tab-panel" style="display:none">
+    <div class="section-head"><div class="section-title">📋 DAILY INSPECTION</div><div class="section-sub">Pre-shift truck verification log</div></div>
+    <div class="pad">
+      <div class="card" style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <div class="label">COMPLETION</div>
+          <span id="check-count" style="font-size:11px;font-weight:700;color:#f59e0b">0/19</span>
+        </div>
+        <div style="height:7px;background:#222;border-radius:4px;overflow:hidden">
+          <div id="check-bar" style="height:100%;width:0%;background:#f59e0b;transition:width .3s;border-radius:4px"></div>
+        </div>
+      </div>
+      <div id="checklist-items"></div>
+      <button id="submit-check-btn" class="btn btn-full" onclick="submitChecklist()" style="padding:16px;margin-bottom:14px;background:#555;color:#888;cursor:not-allowed" disabled>19 items remaining</button>
+      <div id="check-logged" class="ok-box" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- TAB: EV -->
+  <div id="tab-ev" class="tab-panel" style="display:none">
+    <div class="section-head"><div class="section-title">⚡ EV SAFETY MODE</div><div class="section-sub">High-voltage towing & first responder protocols</div></div>
+    <div style="margin:0 16px 14px;padding:12px 16px;background:#450a0a;border:2px solid #ef4444;border-radius:12px">
+      <div style="font-weight:800;font-size:12px;color:#ef4444;letter-spacing:1.5px;margin-bottom:5px">⚡ HIGH VOLTAGE — UP TO 800V</div>
+      <div style="font-size:12px;color:#fca5a5;line-height:1.6">ORANGE cables = High Voltage. Never cut, puncture, or contact HV components. All EVs require FLATBED ONLY.</div>
+    </div>
+    <div class="pad" id="ev-list"></div>
+    <div id="ev-loading" style="display:none;text-align:center;padding:28px;color:#f59e0b;font-size:12px;letter-spacing:2px"><span class="spinner"></span>LOADING EV PROCEDURE...</div>
+    <div id="ev-result-wrap" style="display:none">
+      <div id="ev-result" class="card" style="margin:0 16px 14px"></div>
+      <div class="pad" style="padding-bottom:14px"><button class="btn btn-ghost" onclick="printResult('ev')">🖨️ PDF Export</button></div>
+    </div>
+  </div>
+
+  <!-- TAB: TRANSLATE -->
+  <div id="tab-translate" class="tab-panel" style="display:none">
+    <div class="section-head"><div class="section-title">🌐 TRANSLATE</div><div class="section-sub">Communicate with customers in any language</div></div>
+    <div class="pad">
+      <div class="label">LANGUAGE</div>
+      <div id="tr-lang-pills" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px"></div>
+      <div class="label">QUICK PHRASES — TAP TO LOAD</div>
+      <div id="tr-phrases" style="margin-bottom:14px"></div>
+      <div class="label">CUSTOM TEXT</div>
+      <textarea id="tr-text" class="inp" rows="3" placeholder="Type message to translate..." style="margin-bottom:10px"></textarea>
+      <button class="btn btn-amber btn-full" onclick="doStandaloneTranslate()" style="margin-bottom:14px">TRANSLATE</button>
+      <div id="tr-loading" style="display:none;text-align:center;padding:12px;color:#f59e0b"><span class="spinner"></span>Translating...</div>
+      <div id="tr-result" class="card" style="display:none">
+        <div class="label" id="tr-result-lang">TRANSLATION</div>
+        <div id="tr-result-text" style="font-size:20px;line-height:1.6;margin-bottom:10px"></div>
+        <button class="btn btn-ghost" onclick="speakTranslation()">🔊 Play Audio</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <div id="nav">
+    <button class="nav-btn active" onclick="switchTab('search',this)"><span class="nav-icon">🔍</span><span class="nav-label">Search</span></button>
+    <button class="nav-btn" onclick="switchTab('voice',this)"><span class="nav-icon">🎙️</span><span class="nav-label">Voice</span></button>
+    <button class="nav-btn" onclick="switchTab('jobs',this)"><span class="nav-icon">🗂️</span><span class="nav-label">Jobs</span></button>
+    <button class="nav-btn" onclick="switchTab('invoice',this)"><span class="nav-icon">💰</span><span class="nav-label">Invoice</span></button>
+    <button class="nav-btn" onclick="toggleMore(this)" id="more-nav-btn"><span class="nav-icon">☰</span><span class="nav-label">More</span></button>
+  </div>
+
+  <div id="more-overlay" onclick="closeMore()"></div>
+  <div id="more-drawer">
+    <div class="label">MORE TOOLS</div>
+    <div class="more-grid">
+      <button class="more-item" onclick="switchTab('checklist',null);closeMore()"><span>📋</span><span>Checklist</span></button>
+      <button class="more-item" onclick="switchTab('ev',null);closeMore()"><span>⚡</span><span>EV Safety</span></button>
+      <button class="more-item" onclick="switchTab('translate',null);closeMore()"><span>🌐</span><span>Translate</span></button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── POLLINATIONS AI ────────────────────────
+// Free, keyless, no account needed
+// Docs: https://pollinations.ai
+
+async function askAI(systemPrompt, userMessage, maxTokens) {
+  var res = await fetch('https://text.pollinations.ai/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userMessage }
+      ],
+      model: 'openai',
+      seed: 42,
+      private: true
+    })
+  });
+  if (!res.ok) throw new Error('AI error ' + res.status + ' — check connection');
+  return await res.text();
+}
+
+// ── TOW SYSTEM PROMPT ──────────────────────
+var TOW_SYSTEM = 'You are TowCheck Pro — a Professional Towing Recovery Assistant. Based on official OEM documentation, provide complete towing procedures using EXACTLY this format:\n\nQUICK REFERENCE: [YEAR] [MAKE] [MODEL]\nTowing Method: [FLATBED / FRONT LIFT / REAR LIFT / DOLLIES REQUIRED]\nDrivetrain: [FWD / RWD / AWD / 4WD]\nRisk Level: [LOW / MEDIUM / HIGH]\n\n📋 STEP-BY-STEP PROCEDURE\n1. Preparation: [exact steps]\n2. Getting Into Neutral: [procedures including dead battery override method]\n3. Securing Vehicle: [exact tie-down points and method]\n\n⚠️ CRITICAL WARNINGS\n- [warning 1]\n- [warning 2]\n- [warning 3]\n\n🔍 VERIFICATION\n[Visual cues that confirm correct procedure]\n\n📚 SOURCE: [Official OEM documentation reference]\n\nRULES: AWD/4WD = FLATBED ONLY. EV = Transport Mode + FLATBED ONLY. Always include dead battery override. Highlight HIGH VOLTAGE for EVs.';
+
+// ── STATE ──────────────────────────────────
+var searchHistory = [];
+var jobs = [];
+var currentSearchResult = '';
+var currentVehicle = '';
+var currentEVResult = '';
+var currentEVVehicle = '';
+var voiceResultText = '';
+var selectedLang = 'Spanish';
+var trLang = 'Spanish';
+var listening = false;
+var recognition = null;
+var checkedItems = {};
+var selectedEV = null;
+
+// ── HELPERS ────────────────────────────────
+function escHtml(t){
+  return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function formatTowResult(text) {
+  return '<pre class="tow-pre">' + text.split('\n').map(function(line){
+    var col = '#f0ede6';
+    if (line.startsWith('QUICK REFERENCE')) col = '#f59e0b';
+    else if (line.includes('⚠️') || line.includes('CRITICAL') || line.includes('WARNINGS')) col = '#ef4444';
+    else if (line.includes('📋') || line.includes('🔍') || line.includes('📚')) col = '#3b82f6';
+    else if (line.includes('HIGH') && line.includes('Risk')) col = '#ef4444';
+    else if (line.includes('MEDIUM') && line.includes('Risk')) col = '#f59e0b';
+    else if (line.includes('LOW') && line.includes('Risk')) col = '#22c55e';
+    else if (line.includes('FLATBED') || line.includes('FRONT LIFT') || line.includes('REAR LIFT')) col = '#22c55e';
+    return '<span style="color:'+col+';display:block">'+escHtml(line)+'</span>';
+  }).join('') + '</pre>';
+}
+
+function showErr(id, msg) {
+  var el = document.getElementById(id);
+  el.textContent = '⚠️ ' + msg;
+  el.style.display = 'block';
+}
+
+// ── TABS ───────────────────────────────────
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(function(el){ el.style.display='none'; });
+  document.querySelectorAll('.nav-btn').forEach(function(el){ el.classList.remove('active'); });
+  document.getElementById('tab-'+name).style.display = 'block';
+  if (btn) btn.classList.add('active');
+}
+function toggleMore(btn) {
+  var d = document.getElementById('more-drawer');
+  var o = document.getElementById('more-overlay');
+  if (d.classList.contains('open')) { closeMore(); }
+  else { d.classList.add('open'); o.classList.add('open'); btn.classList.add('active'); }
+}
+function closeMore() {
+  document.getElementById('more-drawer').classList.remove('open');
+  document.getElementById('more-overlay').classList.remove('open');
+  document.getElementById('more-nav-btn').classList.remove('active');
+}
+
+// ── SEARCH ─────────────────────────────────
+async function doSearch() {
+  var q = document.getElementById('search-input').value.trim();
+  if (!q) return;
+  currentVehicle = q;
+  document.getElementById('search-err').style.display = 'none';
+  document.getElementById('search-result-wrap').style.display = 'none';
+  document.getElementById('search-loading').style.display = 'block';
+  try {
+    var result = await askAI(TOW_SYSTEM, 'Provide complete towing procedure for: ' + q);
+    currentSearchResult = result;
+    document.getElementById('search-result').innerHTML = formatTowResult(result);
+    document.getElementById('search-result-wrap').style.display = 'block';
+    addHistory(q, result);
+  } catch(e) {
+    showErr('search-err', e.message);
+  } finally {
+    document.getElementById('search-loading').style.display = 'none';
+  }
+}
+
+function addHistory(v, r) {
+  searchHistory.unshift({v:v, r:r, ts:new Date().toLocaleTimeString()});
+  if(searchHistory.length > 5) searchHistory.pop();
+  renderHistory();
+}
+
+function renderHistory() {
+  var el = document.getElementById('recent-searches');
+  if (!searchHistory.length) { el.innerHTML=''; return; }
+  el.innerHTML = '<div class="label" style="margin-bottom:8px">RECENT SEARCHES</div>' +
+    searchHistory.map(function(h,i){
+      return '<div onclick="loadHistory('+i+')" style="background:#1a1a1a;border:1px solid #2c2c2c;border-radius:10px;padding:11px 14px;margin-bottom:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center">' +
+        '<div><div style="font-size:13px;font-weight:700">'+escHtml(h.v)+'</div><div style="font-size:10px;color:#555;margin-top:2px">'+h.ts+'</div></div>' +
+        '<span style="color:#f59e0b;font-size:16px">›</span></div>';
+    }).join('');
+}
+
+function loadHistory(i) {
+  var h = searchHistory[i];
+  document.getElementById('search-input').value = h.v;
+  currentVehicle = h.v; currentSearchResult = h.r;
+  document.getElementById('search-result').innerHTML = formatTowResult(h.r);
+  document.getElementById('search-result-wrap').style.display = 'block';
+}
+
+// ── TRANSLATE (inline) ─────────────────────
+var LANGS = ['Spanish','French','Portuguese','German','Chinese','Arabic'];
+
+function buildLangPills() {
+  document.getElementById('lang-pills').innerHTML = LANGS.map(function(l){
+    var a = l === selectedLang;
+    return '<button onclick="selectLang(\''+l+'\')" style="padding:5px 11px;font-size:11px;border-radius:6px;cursor:pointer;font-weight:700;background:'+(a?'#f59e0b':'#222')+';color:'+(a?'#000':'#f0ede6')+';border:1px solid '+(a?'#f59e0b':'#2c2c2c')+'">'+l+'</button>';
+  }).join('');
+}
+function selectLang(l){ selectedLang=l; buildLangPills(); }
+function toggleTranslate(){
+  var b=document.getElementById('translate-box');
+  b.style.display = b.style.display==='none' ? 'block' : 'none';
+}
+async function doTranslate() {
+  if (!currentSearchResult) return;
+  document.getElementById('translate-loading').style.display = 'block';
+  document.getElementById('translate-result').style.display = 'none';
+  try {
+    var t = await askAI(
+      'You are a professional technical translator. Translate accurately, preserving all formatting and safety terminology.',
+      'Translate this towing procedure to '+selectedLang+'. Keep all formatting:\n\n'+currentSearchResult
+    );
+    document.getElementById('translate-result').innerHTML = '<pre class="tow-pre" style="color:#f0ede6">'+escHtml(t)+'</pre>';
+    document.getElementById('translate-result').style.display = 'block';
+  } catch(e) {
+    document.getElementById('translate-result').textContent = 'Translation failed: '+e.message;
+    document.getElementById('translate-result').style.display = 'block';
+  } finally {
+    document.getElementById('translate-loading').style.display = 'none';
+  }
+}
+
+// ── PRINT ──────────────────────────────────
+function printResult(type) {
+  var text = type==='ev' ? currentEVResult : currentSearchResult;
+  var vehicle = type==='ev' ? currentEVVehicle : currentVehicle;
+  if (!text) return;
+  var w = window.open('','_blank'); if(!w) return;
+  w.document.write('<!DOCTYPE html><html><head><title>TowCheck Pro</title><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:\'Courier New\',monospace;background:#fff;color:#111;padding:30px;max-width:700px;margin:0 auto}.logo{font-size:22px;font-weight:900;letter-spacing:3px;color:#f59e0b}.hdr{border-bottom:3px solid #f59e0b;padding-bottom:14px;margin-bottom:20px;display:flex;justify-content:space-between}.meta{font-size:11px;color:#666;text-align:right}pre{white-space:pre-wrap;font-size:12px;line-height:1.7}.footer{margin-top:30px;padding-top:14px;border-top:1px solid #ddd;font-size:10px;color:#aaa;text-align:center}</style></head><body><div class="hdr"><div><div class="logo">🏗️ TOWCHECK PRO</div><div style="font-size:11px;color:#888;margin-top:4px">Powered by Pollinations.ai — Free & Open Source</div></div><div class="meta">'+new Date().toLocaleString()+'<br>'+escHtml(vehicle)+'</div></div><pre>'+escHtml(text)+'</pre><div class="footer">TowCheck Pro · Pollinations.ai · '+new Date().getFullYear()+'</div></body></html>');
+  w.document.close(); setTimeout(function(){ w.print(); },500);
+}
+
+// ── VOICE ──────────────────────────────────
+function toggleListen() {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { showErr('voice-err','Voice not supported — use Chrome'); return; }
+  if (listening) { if(recognition) recognition.stop(); setListeningUI(false); return; }
+  recognition = new SR();
+  recognition.continuous=true; recognition.interimResults=true; recognition.lang='en-US';
+  recognition.onresult = function(e) {
+    var t = Array.from(e.results).map(function(r){ return r[0].transcript; }).join(' ');
+    document.getElementById('transcript-text').textContent = '"'+t+'"';
+    document.getElementById('voice-transcript').style.display = 'block';
+    var btn = document.getElementById('voice-search-btn');
+    btn.style.display = 'block';
+    btn.textContent = '🔍 SEARCH: "'+t.slice(0,35)+(t.length>35?'...':"'")+'"';
+    btn._transcript = t;
+  };
+  recognition.onerror = function(){ showErr('voice-err','Microphone access denied'); setListeningUI(false); };
+  recognition.onend = function(){ setListeningUI(false); };
+  recognition.start(); setListeningUI(true);
+  document.getElementById('voice-err').style.display = 'none';
+}
+function setListeningUI(on) {
+  listening = on;
+  var btn = document.getElementById('mic-btn');
+  btn.style.background = on ? '#ef4444' : '#f59e0b';
+  btn.style.animation = on ? 'glow 1.2s ease-in-out infinite' : 'none';
+  document.getElementById('mic-status').textContent = on ? '● LISTENING — TAP TO STOP' : 'TAP TO SPEAK';
+  document.getElementById('mic-status').style.color = on ? '#ef4444' : '#888';
+}
+async function doVoiceSearch() {
+  var transcript = document.getElementById('voice-search-btn')._transcript;
+  if (!transcript) return;
+  document.getElementById('voice-loading').style.display = 'block';
+  document.getElementById('voice-result-wrap').style.display = 'none';
+  try {
+    var result = await askAI(TOW_SYSTEM, 'Towing procedure for: '+transcript);
+    voiceResultText = result;
+    document.getElementById('voice-result').innerHTML = formatTowResult(result);
+    document.getElementById('voice-result-wrap').style.display = 'block';
+    speak(result);
+  } catch(e) {
+    showErr('voice-err', e.message);
+  } finally {
+    document.getElementById('voice-loading').style.display = 'none';
+  }
+}
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  var u = new SpeechSynthesisUtterance(text.replace(/[^\w\s.,!?:\-]/g,' ').slice(0,2000));
+  u.rate=0.9;
+  u.onstart=function(){ document.getElementById('voice-speaking').style.display='flex'; };
+  u.onend=function(){ document.getElementById('voice-speaking').style.display='none'; };
+  window.speechSynthesis.speak(u);
+}
+function stopSpeaking(){ window.speechSynthesis.cancel(); document.getElementById('voice-speaking').style.display='none'; }
+function readVoiceResult(){ if(voiceResultText) speak(voiceResultText); }
+
+// ── JOBS ───────────────────────────────────
+var STATUS_COLORS={'Pending':'#888','En Route':'#3b82f6','On Scene':'#f59e0b','Towing':'#a855f7','Completed':'#22c55e'};
+var JOB_STATUSES=['Pending','En Route','On Scene','Towing','Completed'];
+
+function toggleJobForm(){
+  var f=document.getElementById('job-form');
+  var open=f.style.display!=='none';
+  f.style.display=open?'none':'block';
+  document.getElementById('job-form-btn').textContent=open?'+ NEW JOB':'✕ CANCEL';
+}
+function addJob(){
+  var c=document.getElementById('jf-customer').value.trim();
+  var p=document.getElementById('jf-pickup').value.trim();
+  if(!c||!p) return;
+  jobs.unshift({id:Date.now(),customer:c,phone:document.getElementById('jf-phone').value.trim(),pickup:p,dropoff:document.getElementById('jf-dropoff').value.trim(),vehicle:document.getElementById('jf-vehicle').value.trim(),notes:document.getElementById('jf-notes').value.trim(),status:'Pending',ts:new Date().toLocaleTimeString()});
+  ['jf-customer','jf-phone','jf-pickup','jf-dropoff','jf-vehicle','jf-notes'].forEach(function(id){ document.getElementById(id).value=''; });
+  toggleJobForm(); renderJobs();
+}
+function setJobStatus(id,status){ jobs=jobs.map(function(j){ return j.id===id?Object.assign({},j,{status:status}):j; }); renderJobs(); }
+function deleteJob(id){ jobs=jobs.filter(function(j){ return j.id!==id; }); renderJobs(); }
+function renderJobs(){
+  var el=document.getElementById('jobs-list');
+  var badge=document.getElementById('job-badge');
+  if(jobs.length){ badge.style.display='inline-block'; badge.style.cssText+='background:#3b82f620;color:#3b82f6;border:1px solid #3b82f644'; badge.textContent=jobs.length+' JOB'+(jobs.length>1?'S':''); }
+  else badge.style.display='none';
+  if(!jobs.length){ el.innerHTML='<div style="text-align:center;padding:50px;color:#555"><div style="font-size:44px;margin-bottom:10px">🗂️</div><div>No active jobs</div></div>'; return; }
+  el.innerHTML=jobs.map(function(j){
+    var col=STATUS_COLORS[j.status]||'#888';
+    var pills=JOB_STATUSES.filter(function(s){ return s!==j.status; }).map(function(s){
+      var sc=STATUS_COLORS[s];
+      return '<button class="status-pill" onclick="setJobStatus('+j.id+',\''+s+'\')" style="background:'+sc+'18;color:'+sc+';border:1px solid '+sc+'33">'+s+'</button>';
+    }).join('');
+    return '<div class="job-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div style="font-weight:700;font-size:15px">'+escHtml(j.customer)+'</div><span class="badge" style="background:'+col+'20;color:'+col+';border:1px solid '+col+'44">'+j.status+'</span></div><div style="font-size:12px;color:#888;line-height:1.8">'+(j.phone?'<div>📞 '+escHtml(j.phone)+'</div>':'')+'<div>📍 '+escHtml(j.pickup)+'</div>'+(j.dropoff?'<div>🏁 '+escHtml(j.dropoff)+'</div>':'')+(j.vehicle?'<div>🚗 '+escHtml(j.vehicle)+'</div>':'')+(j.notes?'<div style="font-style:italic;color:#555">📝 '+escHtml(j.notes)+'</div>':'')+'<div>🕐 '+j.ts+'</div></div><div class="status-row">'+pills+'<button class="status-pill" onclick="deleteJob('+j.id+')" style="background:#ef444418;color:#ef4444;border:1px solid #ef444433;margin-left:auto">🗑️</button></div></div>';
+  }).join('');
+}
+
+// ── INVOICE ────────────────────────────────
+function calcTotal(){
+  var hook=parseFloat(document.getElementById('inv-hook').value)||0;
+  var miles=parseFloat(document.getElementById('inv-miles').value)||0;
+  var rate=parseFloat(document.getElementById('inv-rate').value)||0;
+  var winch=parseFloat(document.getElementById('inv-winch').value)||0;
+  var dollies=parseFloat(document.getElementById('inv-dollies').value)||0;
+  var storage=parseFloat(document.getElementById('inv-storage').value)||0;
+  var other=parseFloat(document.getElementById('inv-other').value)||0;
+  document.getElementById('inv-total').textContent='$'+(hook+miles*rate+winch+dollies+storage+other).toFixed(2);
+}
+function generateInvoice(){
+  var customer=document.getElementById('inv-customer').value||'Customer';
+  var vehicle=document.getElementById('inv-vehicle').value||'—';
+  var hook=parseFloat(document.getElementById('inv-hook').value)||0;
+  var miles=parseFloat(document.getElementById('inv-miles').value)||0;
+  var rate=parseFloat(document.getElementById('inv-rate').value)||0;
+  var winch=parseFloat(document.getElementById('inv-winch').value)||0;
+  var dollies=parseFloat(document.getElementById('inv-dollies').value)||0;
+  var storage=parseFloat(document.getElementById('inv-storage').value)||0;
+  var other=parseFloat(document.getElementById('inv-other').value)||0;
+  var otherDesc=document.getElementById('inv-other-desc').value||'Additional';
+  var total=hook+miles*rate+winch+dollies+storage+other;
+  var rows=[];
+  if(hook) rows.push(['Hook / Dispatch Fee',hook]);
+  if(miles) rows.push(['Mileage ('+miles+' mi × $'+rate+'/mi)',miles*rate]);
+  if(winch) rows.push(['Winching Fee',winch]);
+  if(dollies) rows.push(['Dollies',dollies]);
+  if(storage) rows.push(['Storage',storage]);
+  if(other) rows.push([otherDesc,other]);
+  var w=window.open('','_blank'); if(!w) return;
+  w.document.write('<!DOCTYPE html><html><head><title>Invoice</title><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:Arial,sans-serif;padding:50px;max-width:640px;margin:0 auto;color:#111}.logo{font-size:26px;font-weight:900;letter-spacing:3px;color:#f59e0b}.hdr{border-bottom:3px solid #f59e0b;padding-bottom:18px;margin-bottom:24px}table{width:100%;border-collapse:collapse;margin:20px 0}td{padding:10px 14px;border-bottom:1px solid #eee;font-size:14px}.lbl{color:#666}.total{background:#fff8e7;font-weight:700;font-size:16px;border-top:2px solid #f59e0b}.footer{margin-top:40px;text-align:center;font-size:11px;color:#aaa;padding-top:16px;border-top:1px solid #eee}</style></head><body><div class="hdr"><div class="logo">🏗️ TOWCHECK PRO</div><div style="font-size:12px;color:#888;margin-top:4px">Professional Towing & Recovery Services</div></div><div style="display:flex;justify-content:space-between;margin-bottom:24px;font-size:13px"><div><strong>Bill To:</strong><br>'+escHtml(customer)+'</div><div style="text-align:right"><strong>Date:</strong> '+new Date().toLocaleDateString()+'<br><strong>Vehicle:</strong> '+escHtml(vehicle)+'</div></div><table>'+rows.map(function(r){ return '<tr><td class="lbl">'+r[0]+'</td><td style="text-align:right">$'+r[1].toFixed(2)+'</td></tr>'; }).join('')+'<tr class="total"><td>TOTAL DUE</td><td style="text-align:right">$'+total.toFixed(2)+'</td></tr></table><div class="footer">Thank you for your business · TowCheck Pro · '+new Date().getFullYear()+'</div></body></html>');
+  w.document.close(); setTimeout(function(){ w.print(); },400);
+}
+
+// ── CHECKLIST ──────────────────────────────
+var CHECKLIST=[
+  {id:'winch',cat:'Equipment',label:'Winch — cable, hook & safety latch'},
+  {id:'straps',cat:'Equipment',label:'Wheel straps / tie-downs — no fraying'},
+  {id:'chains',cat:'Equipment',label:'Safety chains — hooks, length & clips'},
+  {id:'dollies',cat:'Equipment',label:'Dollies — wheels spin freely, no damage'},
+  {id:'pto',cat:'Mechanical',label:'PTO — engages & disengages smoothly'},
+  {id:'hydraulics',cat:'Mechanical',label:'Hydraulics — no leaks, full operation'},
+  {id:'brakes',cat:'Mechanical',label:'Truck brakes — responsive, no pulsing'},
+  {id:'tires',cat:'Mechanical',label:'All tires — inflation & no damage'},
+  {id:'lights_f',cat:'Lights',label:'Front lights — headlights & turn signals'},
+  {id:'lights_r',cat:'Lights',label:'Rear lights — brake, turn, reverse, clearance'},
+  {id:'strobe',cat:'Lights',label:'Strobe / warning lights — operational'},
+  {id:'oil',cat:'Fluids',label:'Engine oil — level OK, no leaks'},
+  {id:'coolant',cat:'Fluids',label:'Coolant — level OK, radiator cap sealed'},
+  {id:'fuel',cat:'Fluids',label:'Fuel — sufficient for full shift'},
+  {id:'vest',cat:'Safety',label:'Safety vests — in truck'},
+  {id:'cones',cat:'Safety',label:'Traffic cones / flares — stocked'},
+  {id:'firstaid',cat:'Safety',label:'First aid kit — stocked & accessible'},
+  {id:'fire',cat:'Safety',label:'Fire extinguisher — charged & accessible'},
+  {id:'snatch',cat:'Safety',label:'Snatch blocks & rigging hardware verified'},
+];
+var TOTAL_ITEMS=CHECKLIST.length;
+
+function buildChecklist(){
+  var cats=[]; CHECKLIST.forEach(function(i){ if(cats.indexOf(i.cat)<0) cats.push(i.cat); });
+  var html='';
+  cats.forEach(function(cat){
+    html+='<div style="font-size:10px;font-weight:700;letter-spacing:2px;color:#f59e0b;padding:5px 0;border-bottom:1px solid #2c2c2c;margin-bottom:8px">'+cat.toUpperCase()+'</div>';
+    CHECKLIST.filter(function(i){ return i.cat===cat; }).forEach(function(item){
+      html+='<div class="check-item" id="ci-'+item.id+'" onclick="toggleCheck(\''+item.id+'\')"><div class="check-box" id="cb-'+item.id+'"></div><span id="cl-'+item.id+'" style="font-size:13px">'+escHtml(item.label)+'</span></div>';
+    });
+    html+='<div style="margin-bottom:8px"></div>';
+  });
+  document.getElementById('checklist-items').innerHTML=html;
+  document.getElementById('check-count').textContent='0/'+TOTAL_ITEMS;
+}
+function toggleCheck(id){
+  checkedItems[id]=!checkedItems[id];
+  var done=Object.values(checkedItems).filter(Boolean).length;
+  document.getElementById('ci-'+id).className='check-item'+(checkedItems[id]?' done':'');
+  document.getElementById('cb-'+id).textContent=checkedItems[id]?'✓':'';
+  document.getElementById('cl-'+id).style.textDecoration=checkedItems[id]?'line-through':'none';
+  document.getElementById('cl-'+id).style.color=checkedItems[id]?'#555':'#f0ede6';
+  document.getElementById('check-count').textContent=done+'/'+TOTAL_ITEMS;
+  document.getElementById('check-count').style.color=done===TOTAL_ITEMS?'#22c55e':'#f59e0b';
+  var bar=document.getElementById('check-bar');
+  bar.style.width=(done/TOTAL_ITEMS*100)+'%';
+  bar.style.background=done===TOTAL_ITEMS?'#22c55e':'#f59e0b';
+  var btn=document.getElementById('submit-check-btn');
+  if(done===TOTAL_ITEMS){ btn.disabled=false; btn.style.background='#22c55e'; btn.style.color='#000'; btn.style.cursor='pointer'; btn.textContent='✓ SUBMIT & LOG INSPECTION'; }
+  else{ btn.disabled=true; btn.style.background='#555'; btn.style.color='#888'; btn.style.cursor='not-allowed'; btn.textContent=(TOTAL_ITEMS-done)+' items remaining'; }
+}
+function submitChecklist(){
+  document.getElementById('check-logged').textContent='✓ INSPECTION LOGGED — '+new Date().toLocaleString()+' — All '+TOTAL_ITEMS+' items verified';
+  document.getElementById('check-logged').style.display='block';
+}
+
+// ── EV ─────────────────────────────────────
+var EV_LIST=[
+  {make:'Tesla',icon:'🔋',models:['Model 3','Model Y','Model S','Model X','Cybertruck']},
+  {make:'Ford',icon:'🔌',models:['F-150 Lightning','Mustang Mach-E']},
+  {make:'Rivian',icon:'⚡',models:['R1T','R1S']},
+  {make:'Chevy',icon:'⚡',models:['Silverado EV','Equinox EV','Blazer EV']},
+  {make:'Hyundai',icon:'🔋',models:['IONIQ 5','IONIQ 6','Kona EV']},
+  {make:'Kia',icon:'🔌',models:['EV6','EV9','Niro EV']},
+  {make:'BMW',icon:'🔋',models:['iX','i4','i7']},
+  {make:'Lucid',icon:'⚡',models:['Air','Gravity']},
+];
+function buildEVList(){
+  var html='';
+  EV_LIST.forEach(function(ev){
+    html+='<div style="margin-bottom:14px"><div style="font-size:11px;color:#f59e0b;font-weight:700;letter-spacing:1.5px;margin-bottom:7px">'+ev.icon+' '+ev.make.toUpperCase()+'</div><div style="display:flex;flex-wrap:wrap;gap:6px">';
+    ev.models.forEach(function(model){
+      var btnId='evbtn-'+ev.make+'-'+model.replace(/ /g,'_');
+      html+='<button class="ev-model-btn" id="'+btnId+'" onclick="searchEV(\''+escHtml(ev.make)+'\',\''+escHtml(model)+'\')">'+escHtml(model)+'</button>';
+    });
+    html+='</div></div>';
+  });
+  document.getElementById('ev-list').innerHTML=html;
+}
+async function searchEV(make,model){
+  var v=make+' '+model;
+  document.querySelectorAll('.ev-model-btn').forEach(function(b){ b.classList.remove('active'); });
+  var btnId='evbtn-'+make+'-'+model.replace(/ /g,'_');
+  var btn=document.getElementById(btnId); if(btn) btn.classList.add('active');
+  selectedEV=v;
+  document.getElementById('ev-loading').style.display='block';
+  document.getElementById('ev-result-wrap').style.display='none';
+  try{
+    var result=await askAI(TOW_SYSTEM+'\nFor EVs: always list transport mode steps, ORANGE cable locations, thermal runaway signs, first responder 12V disconnect location, and emphasize FLATBED ONLY.','Full EV towing procedure for '+v+' including transport mode activation, high-voltage safety, flatbed requirements, battery fire protocol, and first responder instructions.');
+    currentEVResult=result; currentEVVehicle=v;
+    document.getElementById('ev-result').innerHTML=formatTowResult(result);
+    document.getElementById('ev-result-wrap').style.display='block';
+  }catch(e){
+    document.getElementById('ev-result').innerHTML='<div class="err-box">Failed: '+escHtml(e.message)+'</div>';
+    document.getElementById('ev-result-wrap').style.display='block';
+  }finally{
+    document.getElementById('ev-loading').style.display='none';
+  }
+}
+
+// ── TRANSLATE STANDALONE ───────────────────
+var TR_LANGS=['Spanish','French','Portuguese','German','Mandarin','Arabic','Russian','Japanese','Korean','Italian'];
+var TR_PHRASES=[
+  'I need to put your car in neutral before towing.',
+  'Please release the parking brake.',
+  'I will not damage your vehicle — I need to document its current condition.',
+  'Please sign this pre-tow damage inspection form.',
+  'Your vehicle will be towed to a safe location.',
+  'I need access to the shift lock override button.',
+  'The flatbed truck is the safest method for your vehicle.',
+  'Do not start the engine while I am towing.',
+];
+function buildTrLangs(){
+  document.getElementById('tr-lang-pills').innerHTML=TR_LANGS.map(function(l){
+    var a=l===trLang;
+    return '<button onclick="selectTrLang(\''+l+'\')" style="padding:5px 11px;font-size:11px;border-radius:6px;cursor:pointer;font-weight:700;background:'+(a?'#f59e0b':'#222')+';color:'+(a?'#000':'#f0ede6')+';border:1px solid '+(a?'#f59e0b':'#2c2c2c')+'">'+l+'</button>';
+  }).join('');
+}
+function selectTrLang(l){ trLang=l; buildTrLangs(); }
+function buildPhrases(){
+  document.getElementById('tr-phrases').innerHTML=TR_PHRASES.map(function(p){
+    return '<div onclick="document.getElementById(\'tr-text\').value=unescape(\''+escape(p)+'\');" style="padding:9px 12px;background:#1a1a1a;border:1px solid #2c2c2c;border-radius:9px;margin-bottom:6px;cursor:pointer;font-size:12px">'+escHtml(p)+'</div>';
+  }).join('');
+}
+async function doStandaloneTranslate(){
+  var text=document.getElementById('tr-text').value.trim(); if(!text) return;
+  document.getElementById('tr-loading').style.display='block';
+  document.getElementById('tr-result').style.display='none';
+  try{
+    var result=await askAI('You are a professional translator. Translate accurately to '+trLang+'. Return only the translation, nothing else.','Translate to '+trLang+': "'+text+'"');
+    document.getElementById('tr-result-lang').textContent=trLang.toUpperCase()+' TRANSLATION';
+    document.getElementById('tr-result-text').textContent=result;
+    document.getElementById('tr-result').style.display='block';
+  }catch(e){
+    document.getElementById('tr-result-text').textContent='Translation failed: '+e.message;
+    document.getElementById('tr-result').style.display='block';
+  }finally{
+    document.getElementById('tr-loading').style.display='none';
+  }
+}
+function speakTranslation(){
+  var text=document.getElementById('tr-result-text').textContent;
+  if(!text||!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+}
+
+// ── INIT ───────────────────────────────────
+buildLangPills();
+buildEVList();
+buildChecklist();
+buildPhrases();
+buildTrLangs();
+calcTotal();
+renderJobs();
+</script>
+</body>
+</html>
